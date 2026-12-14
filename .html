@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desiccant + Conventional IEC Performance Lab (No M-Cycle)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#0b1120',
+              card: '#111827',
+              panel: '#0f172a',
+              border: '#1e293b',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and range slider styling for technical engineering lab aesthetic */
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #06b6d4;
+      cursor: pointer;
+      border: 2px solid #0b1120;
+      box-shadow: 0 0 0 1px #06b6d4;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #22d3ee;
+    }
+    input[type="range"].emerald-slider::-webkit-slider-thumb {
+      background: #10b981;
+      box-shadow: 0 0 0 1px #10b981;
+    }
+    input[type="range"].sky-slider::-webkit-slider-thumb {
+      background: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+
+    /* Compact numeric input boxes paired with sliders */
+    .num-input {
+      width: 4.35rem;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.375rem;
+      padding: 0.15rem 0.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .num-input:focus {
+      border-color: #06b6d4;
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35);
+    }
+
+    /* Fraction formatting for formulas modal */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.9em;
+    }
+    .math-frac > span:first-child {
+      border-bottom: 1px solid #94a3b8;
+      padding: 0 4px 1px;
+    }
+    .math-frac > span:last-child {
+      padding: 1px 4px 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-lab-bg text-slate-200 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-lab-card/95 backdrop-blur border-b border-lab-border px-4 lg:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <!-- Custom SVG Lab Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+              Desiccant + Conventional IEC + Partial DEC Lab
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              No M-Cycle
+            </span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-400">
+            Three-Stage Adiabatic Dehumidification + IEC + Partial DEC &bull; P = 101.325 kPa &bull; Outdoor Ambient Sink
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="header-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono bg-slate-800/90 text-cyan-300 border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          Liquid Desiccant (LiCl) &bull; Adiabatic
+        </span>
+        <button id="btn-open-formulas" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          Formulas &amp; Physics
+        </button>
+        <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast-banner" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-lg bg-slate-800 border border-cyan-500/40 text-xs font-medium text-cyan-200 shadow-xl">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-text">Exported CSV report.</span>
+  </div>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT CONTROL SIDEBAR -->
+    <aside class="lg:col-span-4 xl:col-span-3 space-y-4">
+
+      <!-- Inlet Air & Fixed System Boundary Conditions -->
+      <section class="bg-lab-card border border-lab-border rounded-xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-lab-border pb-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-cyan-400">0. Inlet Air Conditions (State 1)</h2>
+          <span class="text-[11px] font-mono text-slate-400">Outdoor Ambient</span>
+        </div>
+
+        <!-- T1 -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <label for="num-T1" class="text-slate-300">Inlet Dry-Bulb Temp (T<sub>1</sub>)</label>
+            <div class="flex items-center gap-1">
+              <input id="num-T1" type="number" min="25" max="50" step="0.1" value="40.0" class="num-input text-cyan-300" />
+              <span class="text-[11px] font-mono text-slate-400 w-4">°C</span>
+            </div>
+          </div>
+          <input id="in-T1" type="range" min="25" max="50" step="0.1" value="40.0" />
+        </div>
+
+        <!-- RH1 -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <label for="num-RH1" class="text-slate-300">Inlet Relative Humidity (RH<sub>1</sub>)</label>
+            <div class="flex items-center gap-1">
+              <input id="num-RH1" type="number" min="10" max="90" step="0.5" value="40.0" class="num-input text-cyan-300" />
+              <span class="text-[11px] font-mono text-slate-400 w-4">%</span>
+            </div>
+          </div>
+          <input id="in-RH1" type="range" min="10" max="90" step="0.5" value="40.0" />
+        </div>
+
+        <!-- Static Fixed Boundary Badges -->
+        <div class="p-2.5 rounded-lg bg-slate-900/90 border border-lab-border space-y-1.5 text-[11px] font-mono">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Atmospheric Pressure:</span>
+            <span class="text-cyan-300 font-semibold">101.325 kPa (Fixed)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Stage 2 Air Sink:</span>
+            <span class="text-emerald-400 font-semibold">Outdoor (T<sub>1</sub>, RH<sub>1</sub>)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage 1: Desiccant Dehumidifier -->
+      <section class="bg-lab-card border border-lab-border rounded-xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-lab-border pb-2">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-400">1. Stage 1: Dehumidifier</h2>
+            <span class="text-[10px] font-mono text-amber-400/80">Optional (State 1 &rarr; 1.5)</span>
+          </div>
+          <button id="btn-toggle-dehum" type="button" role="switch" aria-checked="true" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition">
+            <span id="dehum-switch-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="dehum-switch-label">ENABLED</span>
+          </button>
+        </div>
+
+        <div id="dehum-bypass-banner" class="hidden p-2.5 rounded-lg bg-slate-900/90 border border-lab-border text-[11px] text-slate-300 leading-relaxed">
+          Stage 1 Dehumidifier is <strong class="text-slate-200">bypassed</strong>. Ambient air (State 1) enters Stage 2 IEC directly with zero moisture removal (&omega;<sub>1.5</sub> = &omega;<sub>1</sub>, T<sub>1.5</sub> = T<sub>1</sub>).
+        </div>
+
+        <div id="dehum-controls-body" class="space-y-3.5 transition-opacity duration-150">
+          <!-- Technology Selector Tabs -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-900 border border-lab-border">
+            <button id="tab-liquid" type="button" class="py-1.5 px-2 rounded-md text-xs font-semibold bg-cyan-600 text-white shadow transition">
+              Liquid (LiCl)
+            </button>
+            <button id="tab-solid" type="button" class="py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+              Solid Wheel
+            </button>
+          </div>
+
+          <!-- PANEL A: Liquid Desiccant Controls (Adiabatic Only) -->
+          <div id="panel-liquid" class="space-y-3">
+            <!-- Desiccant Concentration -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="num-Cld" class="text-slate-300">LiCl Concentration (C<sub>LD,in</sub>)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-Cld" type="number" min="25" max="45" step="0.1" value="38.0" class="num-input text-amber-300" />
+                  <span class="text-[11px] font-mono text-slate-400 w-4">%</span>
+                </div>
+              </div>
+              <input id="in-Cld" type="range" min="25" max="45" step="0.1" value="38.0" />
+            </div>
+
+            <!-- Desiccant Inlet Temp -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="num-Tld" class="text-slate-300">Desiccant Temp (T<sub>LD,in</sub>)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-Tld" type="number" min="20" max="45" step="0.1" value="35.0" class="num-input text-amber-300" />
+                  <span class="text-[11px] font-mono text-slate-400 w-4">°C</span>
+                </div>
+              </div>
+              <input id="in-Tld" type="range" min="20" max="45" step="0.1" value="35.0" />
+            </div>
+
+            <!-- Moisture Effectiveness eps_m -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="num-epsm" class="text-slate-300">Moisture Effectiveness (&epsilon;<sub>m</sub>)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-epsm" type="number" min="0.15" max="0.75" step="0.01" value="0.35" class="num-input text-cyan-300" />
+                  <span class="text-[11px] font-mono text-slate-500 w-4">&mdash;</span>
+                </div>
+              </div>
+              <input id="in-epsm" type="range" min="0.15" max="0.75" step="0.01" value="0.35" />
+            </div>
+
+            <!-- Desiccant-to-Air Mass Flow Ratio m_LD / m_air -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="num-mratio" class="text-slate-300">Desiccant/Air Ratio (&#x1E41;<sub>LD</sub>/&#x1E41;<sub>air</sub>)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-mratio" type="number" min="0.015" max="0.200" step="0.005" value="0.050" class="num-input text-slate-200" />
+                  <span class="text-[11px] font-mono text-slate-500 w-4">&mdash;</span>
+                </div>
+              </div>
+              <input id="in-mratio" type="range" min="0.015" max="0.200" step="0.005" value="0.050" />
+            </div>
+          </div>
+
+          <!-- PANEL B: Solid Desiccant Wheel Controls (Jurinak F1-F2) -->
+          <div id="panel-solid" class="hidden space-y-3">
+            <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200/90">
+              Rotary desiccant wheels are inherently adiabatic and release adsorption heat into the process air.
+            </div>
+
+            <!-- F1 Efficiency -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="num-etaF1" class="text-slate-300">Enthalpy Potential Eff. (&eta;<sub>F1</sub>)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-etaF1" type="number" min="0.02" max="0.20" step="0.01" value="0.08" class="num-input text-amber-300" />
+                  <span class="text-[11px] font-mono text-slate-500 w-4">&mdash;</span>
+                </div>
+              </div>
+              <input id="in-etaF1" type="range" min="0.02" max="0.20" step="0.01" value="0.08" />
+            </div>
+
+            <!-- F2 Efficiency -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="num-etaF2" class="text-slate-300">Dehumidification Eff. (&eta;<sub>F2</sub>)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-etaF2" type="number" min="0.50" max="0.92" step="0.01" value="0.78" class="num-input text-cyan-300" />
+                  <span class="text-[11px] font-mono text-slate-500 w-4">&mdash;</span>
+                </div>
+              </div>
+              <input id="in-etaF2" type="range" min="0.50" max="0.92" step="0.01" value="0.78" />
+            </div>
+
+            <!-- Regeneration Temperature -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="num-Treg" class="text-slate-300">Regeneration Temp (T<sub>reg</sub>)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-Treg" type="number" min="60" max="120" step="0.5" value="85.0" class="num-input text-rose-400" />
+                  <span class="text-[11px] font-mono text-slate-400 w-4">°C</span>
+                </div>
+              </div>
+              <input id="in-Treg" type="range" min="60" max="120" step="0.5" value="85.0" />
+            </div>
+
+            <!-- Regeneration Air RH -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="num-RHreg" class="text-slate-300">Regen Inlet RH (RH<sub>reg</sub>)</label>
+                <div class="flex items-center gap-1">
+                  <input id="num-RHreg" type="number" min="2" max="20" step="0.5" value="5.0" class="num-input text-slate-300" />
+                  <span class="text-[11px] font-mono text-slate-400 w-4">%</span>
+                </div>
+              </div>
+              <input id="in-RHreg" type="range" min="2" max="20" step="0.5" value="5.0" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage 2: Conventional IEC (No M-Cycle) -->
+      <section class="bg-lab-card border border-lab-border rounded-xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-lab-border pb-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">2. Stage 2: Conventional IEC</h2>
+          <span class="text-[11px] font-mono text-emerald-400/80">State 1.5 &rarr; 2</span>
+        </div>
+
+        <div class="p-2.5 rounded-lg bg-slate-900/90 border border-lab-border text-[11px] text-slate-300 leading-relaxed">
+          Secondary (wet exhaust) channel uses <strong class="text-emerald-400">outdoor ambient air (T<sub>1</sub>, RH<sub>1</sub>)</strong> with zero M-cycle product bleed.
+        </div>
+
+        <!-- IEC Effectiveness -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <label for="num-epsIEC" class="text-slate-300">IEC Wet-Bulb Effectiveness (&epsilon;<sub>IEC</sub>)</label>
+            <div class="flex items-center gap-1">
+              <input id="num-epsIEC" type="number" min="0.40" max="0.95" step="0.01" value="0.75" class="num-input text-emerald-300" />
+              <span class="text-[11px] font-mono text-slate-500 w-4">&mdash;</span>
+            </div>
+          </div>
+          <input id="in-epsIEC" class="emerald-slider" type="range" min="0.40" max="0.95" step="0.01" value="0.75" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1 text-[11px] font-mono text-slate-400 border-t border-lab-border">
+          <span>Ambient Wet-Bulb Limit (T<sub>wb,1</sub>):</span>
+          <span id="sidebar-twb-sec" class="text-emerald-400 font-semibold">27.83 °C</span>
+        </div>
+      </section>
+
+      <!-- Stage 3: Optional Partial Direct Evaporative Cooler (Partial DEC) -->
+      <section class="bg-lab-card border border-lab-border rounded-xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-lab-border pb-2">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-400">3. Stage 3: Partial DEC</h2>
+            <span class="text-[10px] font-mono text-sky-400/80">Optional (State 2 &rarr; 3)</span>
+          </div>
+          <button id="btn-toggle-dec" type="button" role="switch" aria-checked="true" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition">
+            <span id="dec-switch-dot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span id="dec-switch-label">ENABLED</span>
+          </button>
+        </div>
+
+        <div id="dec-controls-body" class="space-y-3.5 transition-opacity duration-150">
+          <div id="dec-desc-box" class="p-2.5 rounded-lg bg-slate-900/90 border border-lab-border text-[11px] text-slate-300 leading-relaxed">
+            Partial direct evaporative cooling (bypass / partial pad) cools IEC air along constant enthalpy toward <strong class="text-sky-400">T<sub>wb,2</sub></strong>.
+          </div>
+
+          <!-- Partial DEC Effectiveness -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="num-epsDEC" class="text-slate-300">DEC Effectiveness (&epsilon;<sub>DEC</sub>)</label>
+              <div class="flex items-center gap-1">
+                <input id="num-epsDEC" type="number" min="0.00" max="0.95" step="0.01" value="0.50" class="num-input text-sky-300" />
+                <span class="text-[11px] font-mono text-slate-500 w-4">&mdash;</span>
+              </div>
+            </div>
+            <input id="in-epsDEC" class="sky-slider" type="range" min="0.00" max="0.95" step="0.01" value="0.50" />
+          </div>
+
+          <div class="flex items-center justify-between pt-1 text-[11px] font-mono text-slate-400 border-t border-lab-border">
+            <span>IEC Exit Wet-Bulb Limit (T<sub>wb,2</sub>):</span>
+            <span id="sidebar-twb-iec" class="text-sky-400 font-semibold">24.04 °C</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- MAIN ANALYTICAL WORKSPACE -->
+    <div class="lg:col-span-8 xl:col-span-9 space-y-5">
+
+      <!-- TOP 4 STAGE-BY-STAGE SUMMARY CARDS -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <!-- Card 1: State 1 Inlet Air -->
+        <div class="bg-lab-card border border-lab-border rounded-xl p-3.5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+              STATE 1 &bull; INLET
+            </span>
+            <span class="text-[11px] text-slate-400">Ambient</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Dry-Bulb T<sub>1</sub></div>
+              <div id="card1-T" class="text-lg font-mono font-bold text-white mt-0.5">40.0 °C</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Rel. Hum. RH<sub>1</sub></div>
+              <div id="card1-RH" class="text-lg font-mono font-bold text-cyan-400 mt-0.5">40.0 %</div>
+            </div>
+          </div>
+          <div class="space-y-1 text-[11px] font-mono border-t border-lab-border pt-2">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Humidity (&omega;<sub>1</sub>):</span>
+              <span id="card1-w" class="text-slate-200 font-semibold">18.67 g/kg</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Wet-Bulb (T<sub>wb,1</sub>):</span>
+              <span id="card1-Twb" class="text-slate-200">27.83 °C</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Enthalpy (h<sub>1</sub>):</span>
+              <span id="card1-h" class="text-slate-200">88.3 kJ/kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: State 1.5 Desiccant Outlet -->
+        <div id="card2-box" class="bg-lab-card border border-amber-500/30 rounded-xl p-3.5 relative overflow-hidden transition-all">
+          <div class="flex items-center justify-between mb-2.5">
+            <span id="card2-top-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              STATE 1.5 &bull; DEHUM
+            </span>
+            <span id="card2-badge" class="text-[10px] font-mono text-amber-400">LiCl Adiabatic</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Dry-Bulb T<sub>1.5</sub></div>
+              <div id="card2-T" class="text-lg font-mono font-bold text-amber-300 mt-0.5">47.6 °C</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Rel. Hum. RH<sub>1.5</sub></div>
+              <div id="card2-RH" class="text-lg font-mono font-bold text-cyan-400 mt-0.5">22.0 %</div>
+            </div>
+          </div>
+          <div class="space-y-1 text-[11px] font-mono border-t border-lab-border pt-2">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Humidity (&omega;<sub>1.5</sub>):</span>
+              <span id="card2-w" class="text-slate-200 font-semibold">15.03 g/kg</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Removed (&Delta;&omega;):</span>
+              <span id="card2-dw" class="text-emerald-400 font-semibold">-3.64 g/kg</span>
+            </div>
+            <div class="flex justify-between">
+              <span id="card2-des-label" class="text-slate-400">LiCl Out (C<sub>out</sub>):</span>
+              <span id="card2-des-val" class="text-amber-300 font-semibold">35.4 %</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: State 2 IEC Outlet -->
+        <div id="card3-box" class="bg-lab-card border border-emerald-500/35 rounded-xl p-3.5 relative overflow-hidden transition-all">
+          <div class="flex items-center justify-between mb-2.5">
+            <span id="card3-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              STATE 2 &bull; IEC OUT
+            </span>
+            <span class="text-[10px] font-mono text-emerald-400">No M-Cycle</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Dry-Bulb T<sub>2</sub></div>
+              <div id="card3-T" class="text-lg font-mono font-bold text-emerald-400 mt-0.5">32.8 °C</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Rel. Hum. RH<sub>2</sub></div>
+              <div id="card3-RH" class="text-lg font-mono font-bold text-cyan-400 mt-0.5">48.2 %</div>
+            </div>
+          </div>
+          <div class="space-y-1 text-[11px] font-mono border-t border-lab-border pt-2">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Humidity (&omega;<sub>2</sub>):</span>
+              <span id="card3-w" class="text-slate-200 font-semibold">15.03 g/kg</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Wet-Bulb (T<sub>wb,2</sub>):</span>
+              <span id="card3-Twb" class="text-slate-200">24.04 °C</span>
+            </div>
+            <div class="flex justify-between">
+              <span id="card3-drop-label" class="text-slate-400">IEC Drop (&Delta;T<sub>IEC</sub>):</span>
+              <span id="card3-dT" class="text-emerald-400 font-semibold">14.8 °C</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: State 3 Final Partial DEC Supply Outlet -->
+        <div id="card4-box" class="bg-lab-card border border-sky-500/45 rounded-xl p-3.5 relative overflow-hidden transition-all">
+          <div class="flex items-center justify-between mb-2.5">
+            <span id="card4-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35">
+              STATE 3 &bull; FINAL SUPPLY
+            </span>
+            <span id="card4-subbadge" class="text-[10px] font-mono text-sky-400">Partial DEC</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Supply Temp T<sub>3</sub></div>
+              <div id="card4-T" class="text-lg font-mono font-bold text-sky-300 mt-0.5">28.4 °C</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Supply RH<sub>3</sub></div>
+              <div id="card4-RH" class="text-lg font-mono font-bold text-cyan-300 mt-0.5">69.5 %</div>
+            </div>
+          </div>
+          <div class="space-y-1 text-[11px] font-mono border-t border-lab-border pt-2">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Humidity (&omega;<sub>3</sub>):</span>
+              <span id="card4-w" class="text-slate-200 font-semibold">16.82 g/kg</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">DEC Added (&Delta;&omega;<sub>DEC</sub>):</span>
+              <span id="card4-dwdec" class="text-sky-300">+1.79 g/kg</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Total Drop (T<sub>1</sub>&minus;T<sub>3</sub>):</span>
+              <span id="card4-dTtot" class="text-emerald-400 font-semibold">11.6 °C</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE SVG PROCESS SCHEMATIC -->
+      <section class="bg-lab-card border border-lab-border rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Live Process Flow Schematic</h2>
+            <p id="schematic-subtitle" class="text-[11px] text-slate-400">Adiabatic Desiccant Dehumidifier &rarr; Conventional IEC (No M-Cycle) &rarr; Partial Direct Evaporative Cooler</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
+            <span class="flex items-center gap-1.5 text-cyan-300"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500"></span> Process Air</span>
+            <span id="legend-desiccant-item" class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> Desiccant / Regen</span>
+            <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> IEC Secondary</span>
+            <span id="legend-dec-item" class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span> DEC Water</span>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 1100 235" class="w-full min-w-[820px] h-auto select-none">
+            <defs>
+              <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#06b6d4" />
+              </marker>
+              <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+              </marker>
+              <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+              </marker>
+              <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+
+            <!-- Background -->
+            <rect x="0" y="0" width="1100" height="235" rx="10" fill="#0f172a" stroke="#1e293b" />
+
+            <!-- STATE 1 INLET BADGE -->
+            <rect x="12" y="76" width="126" height="68" rx="8" fill="#111827" stroke="#334155" stroke-width="1.5" />
+            <text x="75" y="94" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono" font-weight="600">STATE 1 (INLET)</text>
+            <text id="svg-s1-trh" x="75" y="114" text-anchor="middle" fill="#ffffff" font-size="12" font-family="JetBrains Mono" font-weight="700">40.0°C | 40.0%</text>
+            <text id="svg-s1-w" x="75" y="132" text-anchor="middle" fill="#22d3ee" font-size="10.5" font-family="JetBrains Mono">&omega; = 18.67 g/kg</text>
+
+            <!-- Active Stage 1 Dehumidifier Group -->
+            <g id="svg-stage1-group">
+              <!-- Arrow 1 -> Stage 1 -->
+              <line x1="138" y1="110" x2="174" y2="110" stroke="#06b6d4" stroke-width="2.5" marker-end="url(#arrow-cyan)" />
+
+              <!-- STAGE 1 BOX: DESICCANT DEHUMIDIFIER -->
+              <rect x="180" y="58" width="164" height="104" rx="10" fill="#111827" stroke="#f59e0b" stroke-width="1.5" />
+              <text x="262" y="80" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-family="Inter" font-weight="700">STAGE 1: DEHUMIDIFIER</text>
+              <text id="svg-stage1-sub" x="262" y="96" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">LiCl Adiabatic</text>
+              <line x1="194" y1="106" x2="330" y2="106" stroke="#1e293b" stroke-width="1" />
+              <text id="svg-stage1-param1" x="262" y="124" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">&epsilon;m = 0.35 | &omega;eq = 8.3 g/kg</text>
+              <text id="svg-stage1-param2" x="262" y="142" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="JetBrains Mono">CLD: 38.0% &rarr; 35.4%</text>
+
+              <!-- Desiccant Loop Top/Bottom Indicators -->
+              <line x1="232" y1="22" x2="232" y2="54" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow-amber)" />
+              <text id="svg-des-in-lbl" x="224" y="36" text-anchor="end" fill="#fbbf24" font-size="9" font-family="JetBrains Mono">38% LiCl In</text>
+              <line x1="292" y1="162" x2="292" y2="196" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrow-amber)" />
+              <text id="svg-des-out-lbl" x="300" y="186" text-anchor="start" fill="#fbbf24" font-size="9" font-family="JetBrains Mono">35.4% Diluted Out</text>
+
+              <!-- Arrow Stage 1 -> State 1.5 -->
+              <line x1="344" y1="110" x2="376" y2="110" stroke="#06b6d4" stroke-width="2.5" marker-end="url(#arrow-cyan)" />
+
+              <!-- STATE 1.5 BADGE -->
+              <rect x="382" y="76" width="128" height="68" rx="8" fill="#111827" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="1.5" />
+              <text x="446" y="94" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-family="JetBrains Mono" font-weight="600">STATE 1.5 (DRY)</text>
+              <text id="svg-s15-trh" x="446" y="114" text-anchor="middle" fill="#ffffff" font-size="12" font-family="JetBrains Mono" font-weight="700">47.6°C | 22.0%</text>
+              <text id="svg-s15-w" x="446" y="132" text-anchor="middle" fill="#22d3ee" font-size="10.5" font-family="JetBrains Mono">&omega; = 15.03 g/kg</text>
+
+              <!-- Arrow State 1.5 -> Stage 2 -->
+              <line x1="510" y1="110" x2="542" y2="110" stroke="#06b6d4" stroke-width="2.5" marker-end="url(#arrow-cyan)" />
+            </g>
+
+            <!-- Bypassed Stage 1 Group (Shown when Dehumidifier is Disabled) -->
+            <g id="svg-stage1-bypass" class="hidden">
+              <line x1="138" y1="110" x2="210" y2="110" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrow-cyan)" />
+              <rect x="216" y="76" width="252" height="68" rx="8" fill="#1e293b" fill-opacity="0.45" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,3" />
+              <text x="342" y="96" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono" font-weight="700">STAGE 1 DEHUMIDIFIER BYPASSED</text>
+              <text x="342" y="114" text-anchor="middle" fill="#22d3ee" font-size="11" font-family="JetBrains Mono" font-weight="600">State 1.5 = State 1 (No Drying)</text>
+              <text x="342" y="131" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">Ambient Air Enters IEC Directly</text>
+              <line x1="468" y1="110" x2="542" y2="110" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrow-cyan)" />
+            </g>
+
+            <!-- STAGE 2 BOX: CONVENTIONAL IEC -->
+            <rect x="548" y="58" width="154" height="104" rx="10" fill="#111827" stroke="#10b981" stroke-width="1.5" />
+            <text x="625" y="80" text-anchor="middle" fill="#34d399" font-size="10.5" font-family="Inter" font-weight="700">STAGE 2: CONV. IEC</text>
+            <text x="625" y="96" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">Impermeable Dry Wall</text>
+            <line x1="560" y1="106" x2="690" y2="106" stroke="#1e293b" stroke-width="1" />
+            <text id="svg-stage2-param1" x="625" y="124" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="JetBrains Mono">&epsilon;IEC = 0.75 | &Delta;&omega; = 0</text>
+            <text id="svg-stage2-param2" x="625" y="142" text-anchor="middle" fill="#34d399" font-size="10" font-family="JetBrains Mono">Twb,sec = 27.83°C</text>
+
+            <!-- Secondary Air Stream (No M-Cycle) -->
+            <line x1="596" y1="22" x2="596" y2="54" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrow-emerald)" />
+            <text id="svg-sec-in-lbl" x="588" y="36" text-anchor="end" fill="#34d399" font-size="9" font-family="JetBrains Mono">Ambient (40°C)</text>
+            <line x1="654" y1="162" x2="654" y2="196" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrow-emerald)" />
+            <text x="662" y="186" text-anchor="start" fill="#34d399" font-size="9" font-family="JetBrains Mono">Exhaust Out</text>
+
+            <!-- Explicit No M-Cycle Badge -->
+            <rect x="562" y="203" width="126" height="20" rx="4" fill="#064e3b" stroke="#10b981" stroke-opacity="0.5" />
+            <text x="625" y="216" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="JetBrains Mono" font-weight="600">0% M-CYCLE BLEED</text>
+
+            <!-- Arrow Stage 2 -> State 2 -->
+            <line x1="702" y1="110" x2="732" y2="110" stroke="#06b6d4" stroke-width="2.5" marker-end="url(#arrow-cyan)" />
+
+            <!-- STATE 2 BADGE -->
+            <rect id="svg-s2-box" x="738" y="76" width="118" height="68" rx="8" fill="#111827" stroke="#10b981" stroke-opacity="0.7" stroke-width="1.5" />
+            <text id="svg-s2-title" x="797" y="94" text-anchor="middle" fill="#34d399" font-size="9.5" font-family="JetBrains Mono" font-weight="600">STATE 2 (IEC)</text>
+            <text id="svg-s2-trh" x="797" y="114" text-anchor="middle" fill="#ffffff" font-size="11.5" font-family="JetBrains Mono" font-weight="700">32.8°C | 48.2%</text>
+            <text id="svg-s2-w" x="797" y="132" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="JetBrains Mono">&omega; = 15.03 g/kg</text>
+
+            <!-- Active Stage 3 DEC Group -->
+            <g id="svg-stage3-group">
+              <!-- Arrow State 2 -> Stage 3 -->
+              <line x1="856" y1="110" x2="884" y2="110" stroke="#06b6d4" stroke-width="2.5" marker-end="url(#arrow-cyan)" />
+
+              <!-- STAGE 3 BOX: PARTIAL DEC -->
+              <rect x="890" y="64" width="112" height="92" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.5" />
+              <text x="946" y="84" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="Inter" font-weight="700">STAGE 3: DEC</text>
+              <text x="946" y="99" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">Partial Evap Pad</text>
+              <line x1="900" y1="108" x2="992" y2="108" stroke="#1e293b" stroke-width="1" />
+              <text id="svg-stage3-param1" x="946" y="125" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-family="JetBrains Mono">&epsilon;DEC = 0.50</text>
+              <text id="svg-stage3-param2" x="946" y="141" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="JetBrains Mono">Twb,2 = 24.0°C</text>
+
+              <!-- Water Feed Top Indicator for Stage 3 -->
+              <line x1="946" y1="26" x2="946" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow-sky)" />
+              <text x="946" y="18" text-anchor="middle" fill="#7dd3fc" font-size="9" font-family="JetBrains Mono">Makeup Water</text>
+
+              <!-- Arrow Stage 3 -> State 3 -->
+              <line x1="1002" y1="110" x2="1020" y2="110" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-sky)" />
+
+              <!-- STATE 3 FINAL SUPPLY BADGE -->
+              <rect x="1024" y="70" width="68" height="80" rx="8" fill="#0c4a6e" fill-opacity="0.55" stroke="#38bdf8" stroke-width="1.5" />
+              <text x="1058" y="87" text-anchor="middle" fill="#7dd3fc" font-size="9" font-family="JetBrains Mono" font-weight="700">STATE 3</text>
+              <text id="svg-s3-t" x="1058" y="106" text-anchor="middle" fill="#ffffff" font-size="11.5" font-family="JetBrains Mono" font-weight="700">28.4°C</text>
+              <text id="svg-s3-rh" x="1058" y="123" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-family="JetBrains Mono" font-weight="600">69.5%</text>
+              <text id="svg-s3-w" x="1058" y="139" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="JetBrains Mono">16.8 g</text>
+            </g>
+
+            <!-- Bypassed Stage 3 Group (Shown when DEC is Disabled) -->
+            <g id="svg-stage3-bypass" class="hidden">
+              <line x1="856" y1="110" x2="904" y2="110" stroke="#10b981" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrow-emerald)" />
+              <rect x="912" y="76" width="172" height="68" rx="8" fill="#064e3b" fill-opacity="0.35" stroke="#10b981" stroke-width="1.5" />
+              <text x="998" y="96" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="JetBrains Mono" font-weight="700">STAGE 3 DEC BYPASSED</text>
+              <text x="998" y="114" text-anchor="middle" fill="#ffffff" font-size="11" font-family="JetBrains Mono" font-weight="600">Final Supply = State 2</text>
+              <text x="998" y="131" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">Dry Sensible Cooling Only</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- MIDDLE ROW: PSYCHROMETRIC CHART + SENSITIVITY SWEEP TABLE -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+        <!-- Interactive Psychrometric Chart -->
+        <div class="xl:col-span-7 bg-lab-card border border-lab-border rounded-xl p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Live Psychrometric Process Trajectory</h2>
+              <p id="psychro-traj-subtitle" class="text-[11px] text-slate-400">Path: 1 (Inlet) &rarr; 1.5 (Adiabatic Dehum) &rarr; 2 (IEC) &rarr; 3 (Partial DEC Supply)</p>
+            </div>
+            <span id="psychro-pressure-tag" class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-900 text-cyan-300 border border-lab-border">
+              P = 101.33 kPa
+            </span>
+          </div>
+
+          <div class="relative flex-1 min-h-[320px] w-full">
+            <canvas id="psychro-canvas" class="w-full h-full rounded-lg bg-slate-950 border border-lab-border block"></canvas>
+          </div>
+
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-white inline-block"></span> 1: Inlet</span>
+              <span id="legend-node15" class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 1.5: Dehum Out</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> 2: IEC Out</span>
+              <span id="legend-node3" class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> 3: Final DEC Supply</span>
+            </div>
+            <span id="psychro-limit-note" class="text-emerald-400">IEC Limit T<sub>wb,1</sub> = 27.83 °C</span>
+          </div>
+        </div>
+
+        <!-- Inlet Temperature Sensitivity Sweep Table -->
+        <div class="xl:col-span-5 bg-lab-card border border-lab-border rounded-xl p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Inlet Temperature Sweep (30&ndash;46 °C)</h2>
+              <p id="sweep-subtitle" class="text-[11px] text-slate-400">Fixed RH<sub>1</sub> = 40.0% &bull; P = 101.325 kPa</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse font-mono text-[11px]">
+              <thead>
+                <tr class="border-b border-lab-border text-[10.5px] text-slate-400">
+                  <th class="py-2 px-1.5">T<sub>1</sub> (°C)</th>
+                  <th class="py-2 px-1.5">T<sub>1.5</sub> / RH<sub>1.5</sub></th>
+                  <th class="py-2 px-1.5 text-emerald-400">T<sub>2</sub> / RH<sub>2</sub></th>
+                  <th id="th-final-t" class="py-2 px-1.5 text-sky-300">T<sub>3</sub> (°C)</th>
+                  <th id="th-final-rh" class="py-2 px-1.5 text-cyan-300">RH<sub>3</sub> (%)</th>
+                  <th class="py-2 px-1.5 text-right">&Delta;T<sub>tot</sub></th>
+                </tr>
+              </thead>
+              <tbody id="sweep-tbody" class="divide-y divide-slate-800/70">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Specific Cooling Breakdown Mini-Bar -->
+          <div class="mt-3 pt-3 border-t border-lab-border grid grid-cols-3 gap-2 text-center font-mono">
+            <div class="p-2 rounded-lg bg-slate-900 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Sensible Drop</div>
+              <div id="metric-qsens" class="text-xs font-semibold text-cyan-300 mt-0.5">12.0 kJ/kg</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Net Latent Drop</div>
+              <div id="metric-qlat" class="text-xs font-semibold text-amber-300 mt-0.5">4.8 kJ/kg</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-lab-border">
+              <div class="text-[10px] text-slate-400">Supply Dew Pt T<sub>dp</sub></div>
+              <div id="metric-tdp3" class="text-xs font-semibold text-sky-300 mt-0.5">22.2 °C</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FORMULAS & PHYSICS MODAL -->
+  <div id="formulas-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-lab-card border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-lab-border">
+        <div>
+          <h3 class="text-base font-bold text-white">Governing Thermodynamic &amp; Psychrometric Equations</h3>
+          <p class="text-xs text-slate-400">Exact 3-stage sequential calculation pipeline (Adiabatic Dehumidifier &rarr; Conventional IEC &rarr; Partial DEC)</p>
+        </div>
+        <button id="btn-close-formulas" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-xs text-slate-300 leading-relaxed">
+        <!-- Block 1 -->
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-lab-border space-y-2">
+          <h4 class="font-semibold text-cyan-400 uppercase tracking-wider">1. Core Psychrometrics (Magnus&ndash;Tetens, Dalton's Law &amp; ASHRAE Wet-Bulb)</h4>
+          <p>Used at States 1, 1.5, 2, and 3 to convert between temperature <em>T</em> (°C), relative humidity <em>RH</em>, and moisture mass ratio <em>&omega;</em> (kg<sub>water</sub>/kg<sub>dry air</sub>):</p>
+          <div class="p-3 rounded-lg bg-slate-950 font-mono text-slate-200 overflow-x-auto space-y-1.5">
+            <div>p<sub>ws</sub>(T) = 610.78 &middot; exp( <span class="math-frac"><span>17.27 &middot; T</span><span>T + 237.3</span></span> ) &nbsp;[Pa]</div>
+            <div>&omega; = 0.621945 &middot; <span class="math-frac"><span>RH &middot; p<sub>ws</sub>(T)</span><span>P &minus; RH &middot; p<sub>ws</sub>(T)</span></span> , &emsp; RH = <span class="math-frac"><span>&omega; &middot; P</span><span>(0.621945 + &omega;) &middot; p<sub>ws</sub>(T)</span></span></div>
+            <div>h<sub>air</sub>(T, &omega;) = 1.006 &middot; T + &omega; &middot; (2501 + 1.86 &middot; T) &nbsp;[kJ/kg]</div>
+          </div>
+        </div>
+
+        <!-- Block 2A -->
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-lab-border space-y-2">
+          <h4 class="font-semibold text-amber-400 uppercase tracking-wider">2A. Stage 1 &mdash; Adiabatic Liquid Desiccant (LiCl) Dehumidifier (Conde 2004)</h4>
+          <p>Equilibrium humidity <em>&omega;<sub>eq</sub></em> is computed from Conde's aqueous LiCl vapor-pressure correlation at solution temperature <em>T<sub>LD</sub></em> and salt mass fraction <em>C<sub>LD</sub></em>, with adiabatic heat partitioning between air and desiccant:</p>
+          <div class="p-3 rounded-lg bg-slate-950 font-mono text-slate-200 overflow-x-auto space-y-1.5">
+            <div>&omega;<sub>1.5</sub> = &omega;<sub>1</sub> &minus; &epsilon;<sub>m</sub> &middot; max(0, &omega;<sub>1</sub> &minus; &omega;<sub>eq</sub>(T<sub>LD</sub>, C<sub>LD</sub>, P))</div>
+            <div>T<sub>1.5</sub> = <span class="math-frac"><span>c<sub>p,m1</sub> &middot; T<sub>1</sub> + (&#x1E41;<sub>LD</sub>/&#x1E41;<sub>air</sub>) &middot; c<sub>p,LD</sub> &middot; T<sub>LD</sub> + (&omega;<sub>1</sub> &minus; &omega;<sub>1.5</sub>) &middot; (h<sub>fg</sub> + &Delta;h<sub>mix</sub>)</span><span>c<sub>p,m1.5</sub> + (&#x1E41;<sub>LD</sub>/&#x1E41;<sub>air</sub>) &middot; c<sub>p,LD</sub></span></span></div>
+            <div class="text-[11px] text-slate-400">where c<sub>p,m</sub> = 1.006 + 1.86 &middot; &omega; &nbsp;and&nbsp; c<sub>p,LD</sub> = 4.184 &minus; 2.95 &middot; C<sub>LD,in</sub> &nbsp;[kJ/(kg&middot;K)]</div>
+            <div>C<sub>LD,out</sub> = <span class="math-frac"><span>(&#x1E41;<sub>LD</sub>/&#x1E41;<sub>air</sub>) &middot; C<sub>LD,in</sub></span><span>(&#x1E41;<sub>LD</sub>/&#x1E41;<sub>air</sub>) + (&omega;<sub>1</sub> &minus; &omega;<sub>1.5</sub>)</span></span></div>
+          </div>
+        </div>
+
+        <!-- Block 2B -->
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-lab-border space-y-2">
+          <h4 class="font-semibold text-amber-400 uppercase tracking-wider">2B. Stage 1 &mdash; Adiabatic Solid Desiccant Wheel (Jurinak F<sub>1</sub>&ndash;F<sub>2</sub> Method)</h4>
+          <p>Rotary desiccant wheels follow combined thermodynamic potentials <em>F<sub>1</sub></em> and <em>F<sub>2</sub></em>, inverted numerically for <em>(T<sub>1.5</sub>, &omega;<sub>1.5</sub>)</em>:</p>
+          <div class="p-3 rounded-lg bg-slate-950 font-mono text-slate-200 overflow-x-auto space-y-1.5">
+            <div>F<sub>1</sub>(T<sub>K</sub>, &omega;) = &minus;<span class="math-frac"><span>2865</span><span>T<sub>K</sub><sup>1.49</sup></span></span> + 4.344 &middot; &omega;<sup>0.8624</sup> , &emsp; F<sub>2</sub>(T<sub>K</sub>, &omega;) = <span class="math-frac"><span>T<sub>K</sub><sup>1.49</sup></span><span>6360</span></span> &minus; 1.127 &middot; &omega;<sup>0.07969</sup></div>
+            <div>F<sub>1,out</sub> = F<sub>1,in</sub> + &eta;<sub>F1</sub> &middot; (F<sub>1,reg</sub> &minus; F<sub>1,in</sub>) , &emsp; F<sub>2,out</sub> = F<sub>2,in</sub> + &eta;<sub>F2</sub> &middot; (F<sub>2,reg</sub> &minus; F<sub>2,in</sub>)</div>
+          </div>
+        </div>
+
+        <!-- Block 3 -->
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-lab-border space-y-2">
+          <h4 class="font-semibold text-emerald-400 uppercase tracking-wider">3. Stage 2 &mdash; Conventional Indirect Evaporative Cooler (No M-Cycle, Outdoor Air Sink)</h4>
+          <p>An impermeable plate prevents moisture transfer into the supply stream, while outdoor ambient air cools the plate toward its wet-bulb temperature <em>T<sub>wb,1</sub></em>:</p>
+          <div class="p-3 rounded-lg bg-slate-950 font-mono text-slate-200 overflow-x-auto space-y-1.5">
+            <div>&omega;<sub>2</sub> = &omega;<sub>1.5</sub> &nbsp;(Zero moisture added across dry channel)</div>
+            <div>T<sub>2</sub> = T<sub>1.5</sub> &minus; &epsilon;<sub>IEC</sub> &middot; (T<sub>1.5</sub> &minus; T<sub>wb,1</sub>)</div>
+          </div>
+        </div>
+
+        <!-- Block 4 -->
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-lab-border space-y-2">
+          <h4 class="font-semibold text-sky-400 uppercase tracking-wider">4. Stage 3 &mdash; Partial Direct Evaporative Cooler (Adiabatic Saturation)</h4>
+          <p>Air leaving the IEC (State 2) undergoes partial direct evaporative cooling with saturation effectiveness <em>&epsilon;<sub>DEC</sub></em> toward its wet-bulb temperature <em>T<sub>wb,2</sub></em>:</p>
+          <div class="p-3 rounded-lg bg-slate-950 font-mono text-slate-200 overflow-x-auto space-y-1.5">
+            <div>T<sub>3</sub> = T<sub>2</sub> &minus; &epsilon;<sub>DEC</sub> &middot; (T<sub>2</sub> &minus; T<sub>wb,2</sub>)</div>
+            <div>&omega;<sub>3</sub> = <span class="math-frac"><span>1.006 &middot; (T<sub>2</sub> &minus; T<sub>3</sub>) + &omega;<sub>2</sub> &middot; (2501 + 1.86 &middot; T<sub>2</sub> &minus; 4.186 &middot; T<sub>wb,2</sub>)</span><span>2501 + 1.86 &middot; T<sub>3</sub> &minus; 4.186 &middot; T<sub>wb,2</sub></span></span></div>
+            <div>&Delta;h<sub>tot</sub> = h<sub>1</sub> &minus; h<sub>3</sub> , &emsp; &Delta;h<sub>sens</sub> = (1.006 + 1.86 &middot; <span class="math-frac"><span>&omega;<sub>1</sub> + &omega;<sub>3</sub></span><span>2</span></span>) &middot; (T<sub>1</sub> &minus; T<sub>3</sub>) , &emsp; &Delta;h<sub>lat</sub> = &Delta;h<sub>tot</sub> &minus; &Delta;h<sub>sens</sub></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION JAVASCRIPT: PSYCHROMETRICS, SOLVERS, CANVAS CHART & UI BINDINGS -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. PSYCHROMETRIC & THERMODYNAMIC ENGINE
+      // =========================================================================
+
+      // Saturation vapor pressure over liquid water (Pa), T in °C (Magnus-Tetens)
+      function pws(T) {
+        return 610.78 * Math.exp((17.27 * T) / (T + 237.3));
+      }
+
+      // Dew-point temperature (°C) from actual vapor pressure pv (Pa)
+      function dewPointFromPv(pv) {
+        const safePv = Math.max(10, pv);
+        const lnRatio = Math.log(safePv / 610.78);
+        return (237.3 * lnRatio) / (17.27 - lnRatio);
+      }
+
+      // Humidity ratio omega (kg_water / kg_dry_air) from T (°C), RH (0..1), P (Pa)
+      function omegaFromTRH(T, RH, P) {
+        const pv = Math.min(RH * pws(T), 0.99 * P);
+        return 0.621945 * (pv / (P - pv));
+      }
+
+      // Relative humidity (0..1) from T (°C), omega (kg/kg), P (Pa)
+      function rhFromTOmega(T, omega, P) {
+        const pv = (omega * P) / (0.621945 + omega);
+        return Math.max(0, Math.min(1.0, pv / pws(T)));
+      }
+
+      // Moist air specific enthalpy (kJ/kg_dry_air)
+      function enthalpy(T, omega) {
+        return 1.006 * T + omega * (2501.0 + 1.86 * T);
+      }
+
+      // Wet-bulb temperature (°C) via 42-step ASHRAE adiabatic saturation bisection
+      function wetBulb(T, omega, P) {
+        const hActual = enthalpy(T, omega);
+        let low = -15.0;
+        let high = T;
+        for (let iter = 0; iter < 42; iter++) {
+          const mid = 0.5 * (low + high);
+          const wSat = omegaFromTRH(mid, 1.0, P);
+          const hSat = enthalpy(mid, wSat);
+          const residual = hActual - hSat + (wSat - omega) * 4.186 * mid;
+          if (residual > 0) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        return 0.5 * (low + high);
+      }
+
+      // Conde (2004) equilibrium vapor pressure (Pa) for aqueous LiCl solution
+      // T_LD in °C, C_LD as mass fraction (0.25 to 0.45)
+      function liclEquilibriumPv(T_LD, C_LD) {
+        const theta = (T_LD + 273.15) / 647.096;
+        const pi0 = 0.28, pi1 = 4.30, pi2 = 0.60, pi3 = 0.21, pi4 = 5.10;
+        const pi5 = 0.49, pi6 = 0.362, pi7 = -4.75, pi8 = -0.40, pi9 = 0.03;
+
+        const A = 2.0 - Math.pow(1.0 + Math.pow(C_LD / pi0, pi1), pi2);
+        const B = Math.pow(1.0 + Math.pow(C_LD / pi3, pi4), pi5) - 1.0;
+        const pi25 = 1.0
+          - Math.pow(1.0 + Math.pow(C_LD / pi6, pi7), pi8)
+          - pi9 * Math.exp(-Math.pow(C_LD - 0.1, 2) / 0.005);
+
+        const waterActivity = Math.max(0.05, Math.min(1.0, pi25 * (A + B * theta)));
+        return pws(T_LD) * waterActivity;
+      }
+
+      // Jurinak / Maclaine-Cross & Banks F1-F2 potentials for Solid Desiccant Wheel
+      function jurinakF1(T_C, omega) {
+        const Tk = T_C + 273.15;
+        const wSafe = Math.max(1e-6, omega);
+        return -2865.0 / Math.pow(Tk, 1.49) + 4.344 * Math.pow(wSafe, 0.8624);
+      }
+
+      function jurinakF2(T_C, omega) {
+        const Tk = T_C + 273.15;
+        const wSafe = Math.max(1e-6, omega);
+        return Math.pow(Tk, 1.49) / 6360.0 - 1.127 * Math.pow(wSafe, 0.07969);
+      }
+
+      // Invert (F1_target, F2_target) -> { T, omega } via coupled bisection
+      function invertJurinakF1F2(F1_target, F2_target) {
+        let T_low = 15.0;
+        let T_high = 120.0;
+        let T_mid = 45.0;
+        let w_mid = 0.01;
+
+        for (let i = 0; i < 48; i++) {
+          T_mid = 0.5 * (T_low + T_high);
+          const Tk = T_mid + 273.15;
+          const rhs = (F1_target + 2865.0 / Math.pow(Tk, 1.49)) / 4.344;
+          w_mid = rhs > 1e-6 ? Math.pow(rhs, 1.0 / 0.8624) : 1e-6;
+          const f2_calc = jurinakF2(T_mid, w_mid);
+          if (f2_calc < F2_target) {
+            T_low = T_mid;
+          } else {
+            T_high = T_mid;
+          }
+        }
+        return { T: T_mid, omega: w_mid };
+      }
+
+      // =========================================================================
+      // 2. APPLICATION STATE & SYSTEM SOLVER
+      // =========================================================================
+
+      const P_CONST_KPA = 101.325;
+      const P_CONST_PA = 101325.0;
+      let lastResult = null;
+
+      const state = {
+        T1: 40.0,
+        RH1: 40.0,
+        useDehum: true,        // true = Stage 1 Dehumidifier active | false = Stage 1 bypassed
+        tech: 'liquid',        // 'liquid' | 'solid'
+        useDEC: true,          // true = 3-stage with Partial DEC | false = 2-stage (IEC final)
+        C_LD: 38.0,            // %
+        T_LD: 35.0,            // °C
+        eps_m: 0.35,
+        m_ratio: 0.050,        // m_LD / m_air
+        eta_F1: 0.08,
+        eta_F2: 0.78,
+        T_reg: 85.0,
+        RH_reg: 5.0,
+        eps_IEC: 0.75,
+        eps_DEC: 0.50,
+      };
+
+      // Solve full system for arbitrary (T1_in, RH1_in)
+      function solveSystem(T1_in, RH1_in) {
+        const P = P_CONST_PA;
+        const RH1_dec = RH1_in / 100.0;
+        const w1 = omegaFromTRH(T1_in, RH1_dec, P);
+        const Twb1 = wetBulb(T1_in, w1, P);
+        const h1 = enthalpy(T1_in, w1);
+
+        // Stage 1: Adiabatic Desiccant Dehumidifier -> State 1.5 (or Bypass)
+        let T15 = T1_in;
+        let w15 = w1;
+        let wEq = 0;
+        let extraLabel = '';
+        let extraValue = '';
+        let badgeText = '';
+
+        if (!state.useDehum) {
+          T15 = T1_in;
+          w15 = w1;
+          extraLabel = 'Stage 1 Status:';
+          extraValue = 'Bypassed';
+          badgeText = 'Bypassed';
+        } else if (state.tech === 'liquid') {
+          const C_in = state.C_LD / 100.0;
+          const pvEq = liclEquilibriumPv(state.T_LD, C_in);
+          wEq = 0.621945 * (pvEq / (P - pvEq));
+
+          const dw = state.eps_m * Math.max(0, w1 - wEq);
+          w15 = w1 - dw;
+
+          const cpm1 = 1.006 + 1.86 * w1;
+          const cpm15 = 1.006 + 1.86 * w15;
+          const cpLD = 4.184 - 2.95 * C_in;
+          const hPhase = 2600.0; // h_fg + delta_h_mix (kJ/kg)
+          T15 = (cpm1 * T1_in + state.m_ratio * cpLD * state.T_LD + dw * hPhase) / (cpm15 + state.m_ratio * cpLD);
+
+          const C_out = (state.m_ratio * C_in) / (state.m_ratio + dw);
+          extraLabel = 'LiCl Out (C<sub>out</sub>):';
+          extraValue = (C_out * 100.0).toFixed(1) + ' %';
+          badgeText = 'LiCl Adiabatic';
+        } else {
+          const wReg = omegaFromTRH(state.T_reg, state.RH_reg / 100.0, P);
+          const F1_in = jurinakF1(T1_in, w1);
+          const F2_in = jurinakF2(T1_in, w1);
+          const F1_reg = jurinakF1(state.T_reg, wReg);
+          const F2_reg = jurinakF2(state.T_reg, wReg);
+
+          const F1_out = F1_in + state.eta_F1 * (F1_reg - F1_in);
+          const F2_out = F2_in + state.eta_F2 * (F2_reg - F2_in);
+          const inv = invertJurinakF1F2(F1_out, F2_out);
+
+          T15 = inv.T;
+          w15 = Math.min(w1, inv.omega);
+          extraLabel = 'Regen Temp (T<sub>reg</sub>):';
+          extraValue = state.T_reg.toFixed(1) + ' °C';
+          badgeText = 'Solid Wheel';
+        }
+
+        const RH15 = rhFromTOmega(T15, w15, P);
+        const h15 = enthalpy(T15, w15);
+
+        // Stage 2: Conventional IEC (No M-Cycle, Outdoor Ambient Wet-Bulb Limit = Twb1) -> State 2
+        const w2 = w15;
+        const T2 = T15 - state.eps_IEC * (T15 - Twb1);
+        const RH2 = rhFromTOmega(T2, w2, P);
+        const Twb2 = wetBulb(T2, w2, P);
+        const h2 = enthalpy(T2, w2);
+        const dT_IEC = T15 - T2;
+
+        // Stage 3: Optional Partial Direct Evaporative Cooler -> State 3
+        const effDEC = state.useDEC ? state.eps_DEC : 0.0;
+        const T3 = T2 - effDEC * (T2 - Twb2);
+        const w3 = state.useDEC
+          ? (1.006 * (T2 - T3) + w2 * (2501.0 + 1.86 * T2 - 4.186 * Twb2)) / (2501.0 + 1.86 * T3 - 4.186 * Twb2)
+          : w2;
+        const RH3 = rhFromTOmega(T3, w3, P);
+        const Twb3 = wetBulb(T3, w3, P);
+        const h3 = enthalpy(T3, w3);
+
+        // Final supply state depends on whether Stage 3 DEC is enabled
+        const T_final = state.useDEC ? T3 : T2;
+        const RH_final = state.useDEC ? RH3 : RH2;
+        const w_final = state.useDEC ? w3 : w2;
+        const h_final = state.useDEC ? h3 : h2;
+        const pv_final = (w_final * P) / (0.621945 + w_final);
+        const Tdp_final = dewPointFromPv(pv_final);
+
+        // Overall cooling enthalpy drops (State 1 -> Final Supply, kJ/kg_dry_air) & total temp drop (°C)
+        const dT_tot = T1_in - T_final;
+        const dh_tot = h1 - h_final;
+        const w_avg = 0.5 * (w1 + w_final);
+        const cpm_avg = 1.006 + 1.86 * w_avg;
+        const dh_sens = cpm_avg * (T1_in - T_final);
+        const dh_lat = dh_tot - dh_sens;
+
+        return {
+          T1: T1_in, RH1: RH1_in, w1, Twb1, h1,
+          T15, RH15: RH15 * 100.0, w15, h15,
+          T2, RH2: RH2 * 100.0, w2, Twb2, h2, dT_IEC,
+          T3, RH3: RH3 * 100.0, w3, Twb3, h3,
+          T_final, RH_final: RH_final * 100.0, w_final, Tdp_final,
+          dw_g: (w1 - w15) * 1000.0,
+          dw_dec_g: (w3 - w2) * 1000.0,
+          wEq_g: wEq * 1000.0,
+          dT_tot, dh_tot, dh_sens, dh_lat,
+          extraLabel, extraValue, badgeText
+        };
+      }
+
+      // =========================================================================
+      // 3. INTERACTIVE PSYCHROMETRIC CHART RENDERER (HTML5 CANVAS)
+      // =========================================================================
+
+      function drawPsychroChart(res) {
+        const canvas = document.getElementById('psychro-canvas');
+        if (!canvas) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(320, rect.width);
+        const height = Math.max(280, rect.height);
+
+        if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pad = { top: 20, right: 44, bottom: 38, left: 46 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        // Clear background
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, width, height);
+
+        // Dynamic temperature axis to accommodate high solid-wheel exit temps
+        const T_min = 15.0;
+        const T_max = Math.max(52.0, Math.ceil((Math.max(res.T1, res.T15) + 4) / 5) * 5);
+        const w_min = 0.0;
+        const w_max = Math.max(0.032, Math.ceil((Math.max(res.w1, res.w_final) * 1.35) * 200) / 200);
+
+        const xOf = (T) => pad.left + ((T - T_min) / (T_max - T_min)) * plotW;
+        const yOf = (w) => pad.top + plotH - ((w - w_min) / (w_max - w_min)) * plotH;
+
+        // Grid lines
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#64748b';
+
+        // Vertical T grid (every 5 °C)
+        for (let T = T_min; T <= T_max; T += 5) {
+          const x = xOf(T);
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillText(T.toFixed(0), x, pad.top + plotH + 15);
+        }
+
+        // Horizontal omega grid (every 5 g/kg)
+        for (let wg = 0; wg <= w_max * 1000 + 0.1; wg += 5) {
+          const wVal = wg / 1000.0;
+          if (wVal > w_max) break;
+          const y = yOf(wVal);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+
+          ctx.textAlign = 'right';
+          ctx.fillText(wg.toFixed(0), pad.left - 6, y + 3);
+        }
+
+        // Axis titles
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Dry-Bulb Temperature T (°C)', pad.left + plotW / 2, height - 6);
+
+        ctx.save();
+        ctx.translate(13, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Humidity Ratio ω (g/kg)', 0, 0);
+        ctx.restore();
+
+        // Clip region for psychrometric curves
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.left, pad.top, plotW, plotH);
+        ctx.clip();
+
+        // Constant RH curves (10% to 80%) and Saturation curve (100%)
+        const rhLevels = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0];
+        rhLevels.forEach((rhVal) => {
+          const isSat = rhVal === 1.0;
+          ctx.strokeStyle = isSat ? '#38bdf8' : 'rgba(100, 116, 139, 0.35)';
+          ctx.lineWidth = isSat ? 1.8 : 1;
+          ctx.setLineDash(isSat ? [] : [3, 3]);
+
+          ctx.beginPath();
+          let started = false;
+          for (let T = T_min; T <= T_max; T += 0.5) {
+            const wCurve = omegaFromTRH(T, rhVal, P_CONST_PA);
+            const px = xOf(T);
+            const py = yOf(wCurve);
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Label RH% along curve
+          const labelT = isSat ? Math.min(T_max - 4, 30) : T_max - 3.5;
+          const labelW = omegaFromTRH(labelT, rhVal, P_CONST_PA);
+          if (labelW > 0.001 && labelW < w_max * 0.94) {
+            ctx.fillStyle = isSat ? '#38bdf8' : '#64748b';
+            ctx.font = '9.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(isSat ? '100% RH' : `${(rhVal * 100).toFixed(0)}%`, xOf(labelT), yOf(labelW) - 3);
+          }
+        });
+
+        // Vertical dashed line for IEC secondary air wet-bulb limit (Twb1)
+        const xTwb1 = xOf(res.Twb1);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xTwb1, pad.top);
+        ctx.lineTo(xTwb1, pad.top + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = '9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Twb,1=${res.Twb1.toFixed(1)}°C`, xTwb1 + 4, pad.top + 13);
+
+        // Process Trajectory Coordinates
+        const p1 = { x: xOf(res.T1), y: yOf(res.w1) };
+        const p15 = { x: xOf(res.T15), y: yOf(res.w15) };
+        const p2 = { x: xOf(res.T2), y: yOf(res.w2) };
+        const p3 = { x: xOf(res.T3), y: yOf(res.w3) };
+
+        // Segment 1 -> 1.5 (Adiabatic Dehumidification - only when Stage 1 is enabled)
+        if (state.useDehum) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p15.x, p15.y);
+          ctx.stroke();
+        }
+
+        // Segment 1.5 (or 1) -> 2 (Sensible IEC Cooling)
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(p15.x, p15.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        // Segment 2 -> 3 (Partial DEC Adiabatic Cooling - only when DEC is enabled)
+        if (state.useDEC) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(p3.x, p3.y);
+          ctx.stroke();
+        }
+
+        // Draw State Markers & Labels
+        function drawNode(pt, color, label, offsetX, offsetY) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#020617';
+          ctx.stroke();
+
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.fillText(label, pt.x + offsetX, pt.y + offsetY);
+        }
+
+        drawNode(p1, '#ffffff', '1', 0, -10);
+        if (state.useDehum) {
+          drawNode(p15, '#fbbf24', '1.5', 14, 15);
+        }
+        drawNode(p2, '#34d399', '2', 8, 16);
+        if (state.useDEC) {
+          drawNode(p3, '#38bdf8', '3', -12, -10);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. SENSITIVITY TABLE & UI SYNCHRONIZATION
+      // =========================================================================
+
+      function updateSweepTable() {
+        const tbody = document.getElementById('sweep-tbody');
+        const subtitle = document.getElementById('sweep-subtitle');
+        const thFinalT = document.getElementById('th-final-t');
+        const thFinalRH = document.getElementById('th-final-rh');
+        if (!tbody) return;
+
+        subtitle.innerHTML = `Fixed RH<sub>1</sub> = ${state.RH1.toFixed(1)}% &bull; P = ${P_CONST_KPA.toFixed(3)} kPa`;
+        if (thFinalT && thFinalRH) {
+          thFinalT.innerHTML = state.useDEC ? 'T<sub>3</sub> (°C)' : 'T<sub>2,fin</sub> (°C)';
+          thFinalRH.innerHTML = state.useDEC ? 'RH<sub>3</sub> (%)' : 'RH<sub>2,fin</sub> (%)';
+        }
+
+        let html = '';
+        for (let T_sw = 30; T_sw <= 46; T_sw += 2) {
+          const r = solveSystem(T_sw, state.RH1);
+          const isCurrent = Math.abs(T_sw - state.T1) < 0.26;
+          const rowClass = isCurrent
+            ? 'bg-cyan-500/15 text-white font-semibold'
+            : 'hover:bg-slate-900/70 text-slate-300';
+          const stage1Cell = state.useDehum
+            ? `<td class="py-1.5 px-1.5 text-amber-300">${r.T15.toFixed(1)}°/${r.RH15.toFixed(0)}%</td>`
+            : `<td class="py-1.5 px-1.5 text-slate-500">Bypassed</td>`;
+
+          html += `
+            <tr class="${rowClass}">
+              <td class="py-1.5 px-1.5">${T_sw.toFixed(1)}</td>
+              ${stage1Cell}
+              <td class="py-1.5 px-1.5 text-emerald-400">${r.T2.toFixed(1)}°/${r.RH2.toFixed(0)}%</td>
+              <td class="py-1.5 px-1.5 text-sky-300 font-semibold">${r.T_final.toFixed(1)}</td>
+              <td class="py-1.5 px-1.5 text-cyan-300">${r.RH_final.toFixed(1)}</td>
+              <td class="py-1.5 px-1.5 text-right text-slate-200">${r.dT_tot.toFixed(1)}°</td>
+            </tr>
+          `;
+        }
+        tbody.innerHTML = html;
+      }
+
+      function syncControlPair(rangeId, numId, value, decimals) {
+        const rangeEl = document.getElementById(rangeId);
+        const numEl = document.getElementById(numId);
+        if (rangeEl) rangeEl.value = value;
+        if (numEl && document.activeElement !== numEl) {
+          numEl.value = value.toFixed(decimals);
+        }
+      }
+
+      function updateAll() {
+        const res = solveSystem(state.T1, state.RH1);
+        lastResult = res;
+
+        // Sync both sliders and typed number inputs
+        syncControlPair('in-T1', 'num-T1', state.T1, 1);
+        syncControlPair('in-RH1', 'num-RH1', state.RH1, 1);
+        syncControlPair('in-Cld', 'num-Cld', state.C_LD, 1);
+        syncControlPair('in-Tld', 'num-Tld', state.T_LD, 1);
+        syncControlPair('in-epsm', 'num-epsm', state.eps_m, 2);
+        syncControlPair('in-mratio', 'num-mratio', state.m_ratio, 3);
+        syncControlPair('in-etaF1', 'num-etaF1', state.eta_F1, 2);
+        syncControlPair('in-etaF2', 'num-etaF2', state.eta_F2, 2);
+        syncControlPair('in-Treg', 'num-Treg', state.T_reg, 1);
+        syncControlPair('in-RHreg', 'num-RHreg', state.RH_reg, 1);
+        syncControlPair('in-epsIEC', 'num-epsIEC', state.eps_IEC, 2);
+        syncControlPair('in-epsDEC', 'num-epsDEC', state.eps_DEC, 2);
+
+        document.getElementById('sidebar-twb-sec').textContent = res.Twb1.toFixed(2) + ' °C';
+        document.getElementById('sidebar-twb-iec').textContent = res.Twb2.toFixed(2) + ' °C';
+
+        // Header subtitle & mode badge
+        if (state.useDehum && state.useDEC) {
+          document.getElementById('header-subtitle').textContent =
+            'Three-Stage Adiabatic Dehumidification + IEC + Partial DEC • P = 101.325 kPa • Outdoor Ambient Sink';
+        } else if (state.useDehum && !state.useDEC) {
+          document.getElementById('header-subtitle').textContent =
+            'Two-Stage Adiabatic Dehumidification + Conventional IEC (DEC Off) • P = 101.325 kPa • Outdoor Ambient Sink';
+        } else if (!state.useDehum && state.useDEC) {
+          document.getElementById('header-subtitle').textContent =
+            'Two-Stage Indirect + Partial Direct Evaporative Cooler (IDEC, Dehum Off) • P = 101.325 kPa • Outdoor Ambient Sink';
+        } else {
+          document.getElementById('header-subtitle').textContent =
+            'Single-Stage Conventional Indirect Evaporative Cooler (IEC Only) • P = 101.325 kPa • Outdoor Ambient Sink';
+        }
+
+        const modeLabel = !state.useDehum
+          ? 'Dehumidifier Bypassed &bull; Evaporative Mode'
+          : (state.tech === 'liquid'
+            ? 'Liquid Desiccant (LiCl) &bull; Adiabatic'
+            : 'Solid Desiccant Wheel &bull; Adiabatic');
+        document.getElementById('header-mode-badge').innerHTML =
+          `<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>${modeLabel}`;
+
+        // Card 1: State 1
+        document.getElementById('card1-T').textContent = res.T1.toFixed(1) + ' °C';
+        document.getElementById('card1-RH').textContent = res.RH1.toFixed(1) + ' %';
+        document.getElementById('card1-w').textContent = (res.w1 * 1000).toFixed(2) + ' g/kg';
+        document.getElementById('card1-Twb').textContent = res.Twb1.toFixed(2) + ' °C';
+        document.getElementById('card1-h').textContent = res.h1.toFixed(1) + ' kJ/kg';
+
+        // Card 2: State 1.5 (Dehumidifier Outlet - dims when Dehumidifier is disabled)
+        const card2Box = document.getElementById('card2-box');
+        const card2TopBadge = document.getElementById('card2-top-badge');
+        const card2Badge = document.getElementById('card2-badge');
+        if (state.useDehum) {
+          card2Box.className = 'bg-lab-card border border-amber-500/30 rounded-xl p-3.5 relative overflow-hidden transition-all';
+          card2TopBadge.innerHTML = 'STATE 1.5 &bull; DEHUM';
+          card2TopBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          card2Badge.textContent = res.badgeText;
+          card2Badge.className = 'text-[10px] font-mono text-amber-400';
+          document.getElementById('card2-T').textContent = res.T15.toFixed(1) + ' °C';
+          document.getElementById('card2-RH').textContent = res.RH15.toFixed(1) + ' %';
+          document.getElementById('card2-w').textContent = (res.w15 * 1000).toFixed(2) + ' g/kg';
+          document.getElementById('card2-dw').textContent = (-res.dw_g).toFixed(2) + ' g/kg';
+          document.getElementById('card2-des-label').innerHTML = res.extraLabel;
+          document.getElementById('card2-des-val').textContent = res.extraValue;
+        } else {
+          card2Box.className = 'bg-lab-card/60 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden opacity-50 transition-all';
+          card2TopBadge.innerHTML = 'STATE 1.5 &bull; DEHUM OFF';
+          card2TopBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+          card2Badge.textContent = 'Bypassed';
+          card2Badge.className = 'text-[10px] font-mono text-slate-400';
+          document.getElementById('card2-T').textContent = '— °C';
+          document.getElementById('card2-RH').textContent = '— %';
+          document.getElementById('card2-w').textContent = '— g/kg';
+          document.getElementById('card2-dw').textContent = '0.00 g/kg';
+          document.getElementById('card2-des-label').innerHTML = 'Stage 1 Status:';
+          document.getElementById('card2-des-val').textContent = 'Bypassed';
+        }
+
+        // Card 3: State 2 (IEC Outlet - becomes Final Supply when DEC is disabled)
+        const card3Box = document.getElementById('card3-box');
+        const card3Badge = document.getElementById('card3-badge');
+        if (state.useDEC) {
+          card3Box.className = 'bg-lab-card border border-emerald-500/35 rounded-xl p-3.5 relative overflow-hidden transition-all';
+          card3Badge.innerHTML = 'STATE 2 &bull; IEC OUT';
+          document.getElementById('card3-drop-label').innerHTML = 'IEC Drop (&Delta;T<sub>IEC</sub>):';
+          document.getElementById('card3-dT').textContent = res.dT_IEC.toFixed(1) + ' °C';
+        } else {
+          card3Box.className = 'bg-lab-card border-2 border-emerald-400/75 rounded-xl p-3.5 relative overflow-hidden transition-all shadow-lg shadow-emerald-950/30';
+          card3Badge.innerHTML = 'STATE 2 &bull; FINAL SUPPLY';
+          document.getElementById('card3-drop-label').innerHTML = 'Total Drop (T<sub>1</sub>&minus;T<sub>2</sub>):';
+          document.getElementById('card3-dT').textContent = res.dT_tot.toFixed(1) + ' °C';
+        }
+        document.getElementById('card3-T').textContent = res.T2.toFixed(1) + ' °C';
+        document.getElementById('card3-RH').textContent = res.RH2.toFixed(1) + ' %';
+        document.getElementById('card3-w').textContent = (res.w2 * 1000).toFixed(2) + ' g/kg';
+        document.getElementById('card3-Twb').textContent = res.Twb2.toFixed(2) + ' °C';
+
+        // Card 4: State 3 (Partial DEC Supply Outlet - dims when DEC is disabled)
+        const card4Box = document.getElementById('card4-box');
+        const card4Badge = document.getElementById('card4-badge');
+        const card4Sub = document.getElementById('card4-subbadge');
+        if (state.useDEC) {
+          card4Box.className = 'bg-lab-card border-2 border-sky-400/70 rounded-xl p-3.5 relative overflow-hidden transition-all shadow-lg shadow-sky-950/30';
+          card4Badge.innerHTML = 'STATE 3 &bull; FINAL SUPPLY';
+          card4Badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35';
+          card4Sub.textContent = 'Partial DEC';
+          document.getElementById('card4-T').textContent = res.T3.toFixed(1) + ' °C';
+          document.getElementById('card4-RH').textContent = res.RH3.toFixed(1) + ' %';
+          document.getElementById('card4-w').textContent = (res.w3 * 1000).toFixed(2) + ' g/kg';
+          document.getElementById('card4-dwdec').textContent = '+' + res.dw_dec_g.toFixed(2) + ' g/kg';
+          document.getElementById('card4-dTtot').textContent = res.dT_tot.toFixed(1) + ' °C';
+        } else {
+          card4Box.className = 'bg-lab-card/60 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden opacity-50 transition-all';
+          card4Badge.innerHTML = 'STATE 3 &bull; DEC OFF';
+          card4Badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+          card4Sub.textContent = 'Bypassed';
+          document.getElementById('card4-T').textContent = '— °C';
+          document.getElementById('card4-RH').textContent = '— %';
+          document.getElementById('card4-w').textContent = '— g/kg';
+          document.getElementById('card4-dwdec').textContent = '0.00 g/kg';
+          document.getElementById('card4-dTtot').textContent = 'Bypassed';
+        }
+
+        // SVG Schematic Live Labels & DEC Toggle Visibility
+        document.getElementById('svg-s1-trh').textContent = `${res.T1.toFixed(1)}°C | ${res.RH1.toFixed(1)}%`;
+        document.getElementById('svg-s1-w').textContent = `ω = ${(res.w1 * 1000).toFixed(2)} g/kg`;
+        document.getElementById('svg-s15-trh').textContent = `${res.T15.toFixed(1)}°C | ${res.RH15.toFixed(1)}%`;
+        document.getElementById('svg-s15-w').textContent = `ω = ${(res.w15 * 1000).toFixed(2)} g/kg`;
+        document.getElementById('svg-s2-title').textContent = state.useDEC ? 'STATE 2 (IEC)' : 'STATE 2 (FINAL)';
+        document.getElementById('svg-s2-trh').textContent = `${res.T2.toFixed(1)}°C | ${res.RH2.toFixed(1)}%`;
+        document.getElementById('svg-s2-w').textContent = `ω = ${(res.w2 * 1000).toFixed(2)} g/kg`;
+        document.getElementById('svg-s3-t').textContent = `${res.T3.toFixed(1)}°C`;
+        document.getElementById('svg-s3-rh').textContent = `${res.RH3.toFixed(1)}%`;
+        document.getElementById('svg-s3-w').textContent = `${(res.w3 * 1000).toFixed(1)} g`;
+
+        const svgStage1Group = document.getElementById('svg-stage1-group');
+        const svgStage1Bypass = document.getElementById('svg-stage1-bypass');
+        const legendDesiccantItem = document.getElementById('legend-desiccant-item');
+        const legendNode15 = document.getElementById('legend-node15');
+
+        if (state.useDehum) {
+          svgStage1Group.classList.remove('hidden');
+          svgStage1Bypass.classList.add('hidden');
+          legendDesiccantItem.classList.remove('hidden');
+          legendNode15.classList.remove('hidden');
+        } else {
+          svgStage1Group.classList.add('hidden');
+          svgStage1Bypass.classList.remove('hidden');
+          legendDesiccantItem.classList.add('hidden');
+          legendNode15.classList.add('hidden');
+        }
+
+        const svgStage3Group = document.getElementById('svg-stage3-group');
+        const svgStage3Bypass = document.getElementById('svg-stage3-bypass');
+        const legendDecItem = document.getElementById('legend-dec-item');
+        const legendNode3 = document.getElementById('legend-node3');
+
+        if (state.useDEC) {
+          svgStage3Group.classList.remove('hidden');
+          svgStage3Bypass.classList.add('hidden');
+          legendDecItem.classList.remove('hidden');
+          legendNode3.classList.remove('hidden');
+          document.getElementById('psychro-limit-note').innerHTML =
+            `IEC Limit T<sub>wb,1</sub> = ${res.Twb1.toFixed(2)} °C &bull; DEC Limit T<sub>wb,2</sub> = ${res.Twb2.toFixed(2)} °C`;
+        } else {
+          svgStage3Group.classList.add('hidden');
+          svgStage3Bypass.classList.remove('hidden');
+          legendDecItem.classList.add('hidden');
+          legendNode3.classList.add('hidden');
+          document.getElementById('psychro-limit-note').innerHTML =
+            `IEC Wet-Bulb Limit T<sub>wb,1</sub> = ${res.Twb1.toFixed(2)} °C`;
+        }
+
+        if (state.useDehum && state.useDEC) {
+          document.getElementById('schematic-subtitle').innerHTML =
+            'Adiabatic Desiccant Dehumidifier &rarr; Conventional IEC (No M-Cycle) &rarr; Partial Direct Evaporative Cooler';
+          document.getElementById('psychro-traj-subtitle').innerHTML =
+            'Path: 1 (Inlet) &rarr; 1.5 (Adiabatic Dehum) &rarr; 2 (IEC) &rarr; 3 (Partial DEC Supply)';
+        } else if (state.useDehum && !state.useDEC) {
+          document.getElementById('schematic-subtitle').innerHTML =
+            'Adiabatic Desiccant Dehumidifier &rarr; Conventional IEC (No M-Cycle) &rarr; Direct Supply (DEC Disabled)';
+          document.getElementById('psychro-traj-subtitle').innerHTML =
+            'Path: 1 (Inlet) &rarr; 1.5 (Adiabatic Dehum) &rarr; 2 (Final IEC Supply)';
+        } else if (!state.useDehum && state.useDEC) {
+          document.getElementById('schematic-subtitle').innerHTML =
+            'Stage 1 Bypassed &rarr; Conventional IEC (No M-Cycle) &rarr; Partial Direct Evaporative Cooler (IDEC Mode)';
+          document.getElementById('psychro-traj-subtitle').innerHTML =
+            'Path: 1 (Inlet) &rarr; 2 (IEC) &rarr; 3 (Final DEC Supply)';
+        } else {
+          document.getElementById('schematic-subtitle').innerHTML =
+            'Stage 1 &amp; Stage 3 Bypassed &rarr; Standalone Conventional IEC (No M-Cycle)';
+          document.getElementById('psychro-traj-subtitle').innerHTML =
+            'Path: 1 (Inlet) &rarr; 2 (Final IEC Supply)';
+        }
+
+        document.getElementById('svg-stage1-sub').textContent = res.badgeText;
+        if (state.tech === 'liquid') {
+          document.getElementById('svg-stage1-param1').textContent = `εm = ${state.eps_m.toFixed(2)} | ωeq = ${res.wEq_g.toFixed(1)} g/kg`;
+          document.getElementById('svg-stage1-param2').textContent = `CLD: ${state.C_LD.toFixed(1)}% → ${res.extraValue}`;
+          document.getElementById('svg-des-in-lbl').textContent = `${state.C_LD.toFixed(0)}% LiCl In`;
+          document.getElementById('svg-des-out-lbl').textContent = `${res.extraValue} Diluted Out`;
+        } else {
+          document.getElementById('svg-stage1-param1').textContent = `ηF1 = ${state.eta_F1.toFixed(2)} | ηF2 = ${state.eta_F2.toFixed(2)}`;
+          document.getElementById('svg-stage1-param2').textContent = `Treg = ${state.T_reg.toFixed(0)}°C | Δω = -${res.dw_g.toFixed(1)} g/kg`;
+          document.getElementById('svg-des-in-lbl').textContent = `Regen ${state.T_reg.toFixed(0)}°C`;
+          document.getElementById('svg-des-out-lbl').textContent = `Wheel Exhaust`;
+        }
+
+        document.getElementById('svg-stage2-param1').textContent = `εIEC = ${state.eps_IEC.toFixed(2)} | Δω = 0`;
+        document.getElementById('svg-stage2-param2').textContent = `Twb,sec = ${res.Twb1.toFixed(2)}°C`;
+        document.getElementById('svg-sec-in-lbl').textContent = `Ambient (${res.T1.toFixed(0)}°C)`;
+
+        document.getElementById('svg-stage3-param1').textContent = `εDEC = ${state.eps_DEC.toFixed(2)}`;
+        document.getElementById('svg-stage3-param2').textContent = `Twb,2 = ${res.Twb2.toFixed(1)}°C`;
+
+        // Cooling Breakdown Metrics (evaluated at actual final supply state)
+        document.getElementById('metric-qsens').textContent = res.dh_sens.toFixed(1) + ' kJ/kg';
+        document.getElementById('metric-qlat').textContent = res.dh_lat.toFixed(1) + ' kJ/kg';
+        document.getElementById('metric-tdp3').textContent = res.Tdp_final.toFixed(1) + ' °C';
+
+        drawPsychroChart(res);
+        updateSweepTable();
+      }
+
+      // =========================================================================
+      // 5. EVENT LISTENERS (DUAL SLIDER + TYPED NUMBER), DEC TOGGLE, MODAL & CSV
+      // =========================================================================
+
+      function bindDualControl(rangeId, numId, prop, decimals) {
+        const rangeEl = document.getElementById(rangeId);
+        const numEl = document.getElementById(numId);
+        if (!rangeEl || !numEl) return;
+
+        const minVal = parseFloat(rangeEl.min);
+        const maxVal = parseFloat(rangeEl.max);
+
+        // Slider input updates state and number box
+        rangeEl.addEventListener('input', () => {
+          const val = parseFloat(rangeEl.value);
+          if (!Number.isNaN(val)) {
+            state[prop] = val;
+            numEl.value = val.toFixed(decimals);
+            updateAll();
+          }
+        });
+
+        // Number typing updates state live while allowing intermediate keystrokes
+        numEl.addEventListener('input', () => {
+          const raw = parseFloat(numEl.value);
+          if (!Number.isNaN(raw)) {
+            const clamped = Math.min(maxVal, Math.max(minVal, raw));
+            state[prop] = clamped;
+            rangeEl.value = clamped;
+            updateAll();
+          }
+        });
+
+        // On blur/change, snap invalid or out-of-range typed input cleanly
+        numEl.addEventListener('change', () => {
+          const raw = parseFloat(numEl.value);
+          const valid = Number.isNaN(raw) ? state[prop] : Math.min(maxVal, Math.max(minVal, raw));
+          state[prop] = valid;
+          numEl.value = valid.toFixed(decimals);
+          rangeEl.value = valid;
+          updateAll();
+        });
+      }
+
+      bindDualControl('in-T1', 'num-T1', 'T1', 1);
+      bindDualControl('in-RH1', 'num-RH1', 'RH1', 1);
+      bindDualControl('in-Cld', 'num-Cld', 'C_LD', 1);
+      bindDualControl('in-Tld', 'num-Tld', 'T_LD', 1);
+      bindDualControl('in-epsm', 'num-epsm', 'eps_m', 2);
+      bindDualControl('in-mratio', 'num-mratio', 'm_ratio', 3);
+      bindDualControl('in-etaF1', 'num-etaF1', 'eta_F1', 2);
+      bindDualControl('in-etaF2', 'num-etaF2', 'eta_F2', 2);
+      bindDualControl('in-Treg', 'num-Treg', 'T_reg', 1);
+      bindDualControl('in-RHreg', 'num-RHreg', 'RH_reg', 1);
+      bindDualControl('in-epsIEC', 'num-epsIEC', 'eps_IEC', 2);
+      bindDualControl('in-epsDEC', 'num-epsDEC', 'eps_DEC', 2);
+
+      // Stage 1 Desiccant Dehumidifier Enable / Disable Toggle
+      const btnToggleDehum = document.getElementById('btn-toggle-dehum');
+      const dehumSwitchDot = document.getElementById('dehum-switch-dot');
+      const dehumSwitchLabel = document.getElementById('dehum-switch-label');
+      const dehumControlsBody = document.getElementById('dehum-controls-body');
+      const dehumBypassBanner = document.getElementById('dehum-bypass-banner');
+
+      btnToggleDehum.addEventListener('click', () => {
+        state.useDehum = !state.useDehum;
+        btnToggleDehum.setAttribute('aria-checked', String(state.useDehum));
+
+        if (state.useDehum) {
+          btnToggleDehum.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition';
+          dehumSwitchDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          dehumSwitchLabel.textContent = 'ENABLED';
+          dehumControlsBody.classList.remove('opacity-45', 'pointer-events-none', 'select-none');
+          dehumBypassBanner.classList.add('hidden');
+        } else {
+          btnToggleDehum.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 transition';
+          dehumSwitchDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          dehumSwitchLabel.textContent = 'DISABLED';
+          dehumControlsBody.classList.add('opacity-45', 'pointer-events-none', 'select-none');
+          dehumBypassBanner.classList.remove('hidden');
+        }
+        updateAll();
+      });
+
+      // Stage 3 Partial DEC Enable / Disable Toggle
+      const btnToggleDec = document.getElementById('btn-toggle-dec');
+      const decSwitchDot = document.getElementById('dec-switch-dot');
+      const decSwitchLabel = document.getElementById('dec-switch-label');
+      const decControlsBody = document.getElementById('dec-controls-body');
+      const decDescBox = document.getElementById('dec-desc-box');
+
+      btnToggleDec.addEventListener('click', () => {
+        state.useDEC = !state.useDEC;
+        btnToggleDec.setAttribute('aria-checked', String(state.useDEC));
+
+        if (state.useDEC) {
+          btnToggleDec.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition';
+          decSwitchDot.className = 'w-2 h-2 rounded-full bg-sky-400';
+          decSwitchLabel.textContent = 'ENABLED';
+          decControlsBody.classList.remove('opacity-45', 'pointer-events-none', 'select-none');
+          decDescBox.innerHTML = 'Partial direct evaporative cooling (bypass / partial pad) cools IEC air along constant enthalpy toward <strong class="text-sky-400">T<sub>wb,2</sub></strong>.';
+        } else {
+          btnToggleDec.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 transition';
+          decSwitchDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          decSwitchLabel.textContent = 'DISABLED';
+          decControlsBody.classList.add('opacity-45', 'pointer-events-none', 'select-none');
+          decDescBox.innerHTML = 'Stage 3 DEC is <strong class="text-slate-200">bypassed</strong>. Final supply air exits directly from Stage 2 IEC.';
+        }
+        updateAll();
+      });
+
+      // Stage 1 Technology Tabs
+      const tabLiquid = document.getElementById('tab-liquid');
+      const tabSolid = document.getElementById('tab-solid');
+      const panelLiquid = document.getElementById('panel-liquid');
+      const panelSolid = document.getElementById('panel-solid');
+
+      tabLiquid.addEventListener('click', () => {
+        state.tech = 'liquid';
+        tabLiquid.className = 'py-1.5 px-2 rounded-md text-xs font-semibold bg-cyan-600 text-white shadow transition';
+        tabSolid.className = 'py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+        panelLiquid.classList.remove('hidden');
+        panelSolid.classList.add('hidden');
+        updateAll();
+      });
+
+      tabSolid.addEventListener('click', () => {
+        state.tech = 'solid';
+        tabSolid.className = 'py-1.5 px-2 rounded-md text-xs font-semibold bg-cyan-600 text-white shadow transition';
+        tabLiquid.className = 'py-1.5 px-2 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+        panelSolid.classList.remove('hidden');
+        panelLiquid.classList.add('hidden');
+        updateAll();
+      });
+
+      // Formulas Modal Controls
+      const modal = document.getElementById('formulas-modal');
+      document.getElementById('btn-open-formulas').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btn-close-formulas').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      });
+
+      // Toast helper
+      function showToast(msg) {
+        const banner = document.getElementById('toast-banner');
+        document.getElementById('toast-text').textContent = msg;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        setTimeout(() => {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }, 2800);
+      }
+
+      // CSV Export
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        if (!lastResult) return;
+        const r = lastResult;
+        const rows = [
+          ['Configuration', `Dehumidifier_Enabled=${state.useDehum ? 'Yes' : 'No'}`, `Tech=${state.useDehum ? state.tech : 'Bypassed'}`, `DEC_Enabled=${state.useDEC ? 'Yes' : 'No'}`, `P_kPa=${P_CONST_KPA}`],
+          ['Parameter', 'State 1 (Inlet)', state.useDehum ? 'State 1.5 (Dehumidifier Out)' : 'State 1.5 (Bypassed = State 1)', 'State 2 (IEC Out)', state.useDEC ? 'State 3 (Final DEC Supply)' : 'Final Supply (= State 2)'],
+          ['Dry-Bulb Temp (C)', r.T1.toFixed(2), r.T15.toFixed(2), r.T2.toFixed(2), r.T_final.toFixed(2)],
+          ['Relative Humidity (%)', r.RH1.toFixed(2), r.RH15.toFixed(2), r.RH2.toFixed(2), r.RH_final.toFixed(2)],
+          ['Humidity Ratio (kg/kg)', r.w1.toFixed(6), r.w15.toFixed(6), r.w2.toFixed(6), r.w_final.toFixed(6)],
+          ['Specific Enthalpy (kJ/kg)', r.h1.toFixed(2), r.h15.toFixed(2), r.h2.toFixed(2), (state.useDEC ? r.h3 : r.h2).toFixed(2)],
+          [],
+          ['Sweep T1 (C)', 'T1.5 (C)', 'RH1.5 (%)', 'T2 (C)', 'RH2 (%)', 'Final Supply T (C)', 'Final Supply RH (%)', 'Total Temp Drop (C)']
+        ];
+        for (let T_sw = 30; T_sw <= 46; T_sw += 2) {
+          const sr = solveSystem(T_sw, state.RH1);
+          rows.push([T_sw.toFixed(1), sr.T15.toFixed(2), sr.RH15.toFixed(2), sr.T2.toFixed(2), sr.RH2.toFixed(2), sr.T_final.toFixed(2), sr.RH_final.toFixed(2), sr.dT_tot.toFixed(2)]);
+        }
+        const csvContent = 'data:text/csv;charset=utf-8,' + rows.map((e) => e.join(',')).join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        const modeTag = state.useDehum ? `dehum_${state.tech}` : 'no_dehum';
+        link.setAttribute('download', `${modeTag}_iec_${state.useDEC ? 'with_dec' : 'no_dec'}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Exported stage conditions & sweep table to CSV.');
+      });
+
+      // Responsive canvas redraw on window resize
+      window.addEventListener('resize', () => {
+        if (lastResult) drawPsychroChart(lastResult);
+      });
+
+      // Initial render on load
+      window.addEventListener('DOMContentLoaded', updateAll);
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
